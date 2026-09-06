@@ -13,7 +13,8 @@ export const Route = createFileRoute("/categoria/$slug")({
   head: ({ params, loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Categoría no encontrada — NORVENXA" }, { name: "robots", content: "noindex" }] };
     const { category, articles } = loaderData;
-    const url = `/categoria/${params.slug}`;
+    const SITE_URL = "https://norvenxa-norvenxa.norvenxa.workers.dev";
+    const url = `${SITE_URL}/categoria/${params.slug}`;
     return {
       meta: [
         { title: `${category.name} — ${articles.length} artículos — NORVENXA` },

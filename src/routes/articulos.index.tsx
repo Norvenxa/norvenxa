@@ -11,10 +11,11 @@ export const Route = createFileRoute("/articulos/")({
       { name: "description", content: `Explora ${ARTICLES.length} artículos de tecnología: IA, ciberseguridad, cloud, hardware y desarrollo. Análisis, guías y noticias con criterio.` },
       { property: "og:title", content: "Todos los artículos — NORVENXA" },
       { property: "og:description", content: `Explora ${ARTICLES.length} artículos de tecnología con criterio.` },
-      { property: "og:url", content: "/articulos" },
+      { property: "og:url", content: "https://norvenxa-norvenxa.norvenxa.workers.dev/articulos" },
       { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: "/articulos" }],
+    links: [
+      { rel: "canonical", href: "https://norvenxa-norvenxa.norvenxa.workers.dev/articulos"}],
   }),
   component: ArticlesIndex,
 });

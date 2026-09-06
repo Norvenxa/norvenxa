@@ -16,7 +16,8 @@ export const Route = createFileRoute("/articulos/$slug")({
       return { meta: [{ title: "Artículo no encontrado — NORVENXA" }, { name: "robots", content: "noindex" }] };
     }
     const a = loaderData.article;
-    const url = `/articulos/${params.slug}`;
+    const SITE_URL = "https://norvenxa-norvenxa.norvenxa.workers.dev";
+    const url = `${SITE_URL}/articulos/${params.slug}`;
     return {
       meta: [
         { title: `${a.title} — NORVENXA` },
@@ -29,6 +30,8 @@ export const Route = createFileRoute("/articulos/$slug")({
         { property: "og:type", content: "article" },
         { property: "og:image", content: a.cover },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: a.title },
+        { name: "twitter:description", content: a.description },
         { name: "twitter:image", content: a.cover },
         { property: "article:published_time", content: a.date },
         { property: "article:author", content: a.author },
@@ -43,6 +46,7 @@ export const Route = createFileRoute("/articulos/$slug")({
             "@type": "Article",
             headline: a.title,
             description: a.description,
+            image: a.cover,
             datePublished: a.date,
             author: { "@type": "Person", name: a.author },
             publisher: { "@type": "Organization", name: "NORVENXA" },

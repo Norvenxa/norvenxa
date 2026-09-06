@@ -12,10 +12,16 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Análisis, guías y noticias de tecnología con criterio. Más de 50 artículos sobre IA, ciberseguridad, cloud, hardware y desarrollo de software." },
       { property: "og:title", content: "NORVENXA — Tecnología sin humo" },
       { property: "og:description", content: "Análisis, guías y noticias de tecnología con criterio: IA, ciberseguridad, cloud, hardware y desarrollo." },
-      { property: "og:url", content: "/" },
+      { property: "og:url",
+         content: "https://norvenxa-norvenxa.norvenxa.workers.dev/" },
       { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [
+      { 
+        rel: "canonical",
+         href: "https://norvenxa-norvenxa.norvenxa.workers.dev/" 
+        }
+      ],
     scripts: [
       {
         type: "application/ld+json",
