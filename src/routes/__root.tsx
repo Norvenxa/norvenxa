@@ -78,6 +78,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#2563EB" },
+      { name: "google-site-verification", content: "BP1uEkrgbhkvwOX_Ip2rEYp0EDmuAL7-JD9k8l9v16o" },
       { title: "NORVENXA — Tecnología con criterio" },
       { name: "description", content: "NORVENXA: análisis, guías y noticias de tecnología con criterio. IA, ciberseguridad, cloud, hardware y desarrollo." },
       { name: "author", content: "NORVENXA" },
