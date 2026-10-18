@@ -4,6 +4,7 @@ import { ArticleCard } from "@/components/article-card";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ArrowRight } from "lucide-react";
+import { SITE_URL } from "../lib/site-url";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -12,14 +13,13 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Análisis, guías y noticias de tecnología con criterio. Más de 50 artículos sobre IA, ciberseguridad, cloud, hardware y desarrollo de software." },
       { property: "og:title", content: "NORVENXA — Tecnología sin humo" },
       { property: "og:description", content: "Análisis, guías y noticias de tecnología con criterio: IA, ciberseguridad, cloud, hardware y desarrollo." },
-      { property: "og:url",
-         content: "https://norvenxa-norvenxa.norvenxa.workers.dev/" },
+      { property: "og:url", content: `${SITE_URL}/` },
       { property: "og:type", content: "website" },
     ],
     links: [
       { 
         rel: "canonical",
-         href: "https://norvenxa-norvenxa.norvenxa.workers.dev/" 
+        href: `${SITE_URL}/`,
         }
       ],
     scripts: [

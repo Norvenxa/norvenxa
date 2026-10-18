@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ArticleCard } from "@/components/article-card";
 import { ArrowLeft } from "lucide-react";
+import { SITE_URL } from "../lib/site-url";
 
 export const Route = createFileRoute("/articulos/$slug")({
   loader: ({ params }) => {
@@ -16,7 +17,6 @@ export const Route = createFileRoute("/articulos/$slug")({
       return { meta: [{ title: "Artículo no encontrado — NORVENXA" }, { name: "robots", content: "noindex" }] };
     }
     const a = loaderData.article;
-    const SITE_URL = "https://norvenxa-norvenxa.norvenxa.workers.dev";
     const url = `${SITE_URL}/articulos/${params.slug}`;
     return {
       meta: [

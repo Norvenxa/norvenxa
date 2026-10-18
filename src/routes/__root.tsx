@@ -72,6 +72,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
+const BASE_URL = import.meta.env.BASE_URL.replace(/\/$/, "");
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -89,11 +90,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", sizes: "any" },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
-      { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "icon", href: `${BASE_URL}/favicon.ico`, sizes: "any" },
+      { rel: "icon", href: `${BASE_URL}/favicon.png`, type: "image/png" },
+      { rel: "icon", href: `${BASE_URL}/favicon.svg`, type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: `${BASE_URL}/apple-touch-icon.png`, sizes: "180x180" },
+      { rel: "manifest", href: `${BASE_URL}/site.webmanifest` },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" },

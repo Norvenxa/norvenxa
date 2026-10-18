@@ -1,24 +1,26 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import { nitro } from "nitro/vite";
+
+const isGitHubPages = process.env.VITE_GITHUB_PAGES === "true";
 
 export default defineConfig({
-  tanstackStart: {
-    server: { entry: "server" },
-
-    prerender: {
-      enabled: true,
-      autoStaticPathsDiscovery: true,
-      crawlLinks: true,
-      autoSubfolderIndex: true,
-      failOnError: true,
-    },
-  },
-
   vite: {
-    plugins: [
-      nitro({
-        preset: "node-server",
-      }),
-    ],
+    base: isGitHubPages ? "/norvenxa/" : "/",
   },
+
+  nitro: isGitHubPages ? false : undefined,
+
+  tanstackStart: isGitHubPages
+    ? {
+        prerender: {
+          enabled: true,
+          autoStaticPathsDiscovery: true,
+          crawlLinks: true,
+          autoSubfolderIndex: true,
+          failOnError: true,
+          filter: ({ path }) => !path.includes("/buscar"),
+        },
+      }
+    : {
+        server: { entry: "server" },
+      },
 });

@@ -3,6 +3,7 @@ import { CATEGORIES, byCategory } from "@/data/articles";
 import { ArticleCard } from "@/components/article-card";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SITE_URL } from "../lib/site-url";
 
 export const Route = createFileRoute("/categoria/$slug")({
   loader: ({ params }) => {
@@ -13,7 +14,6 @@ export const Route = createFileRoute("/categoria/$slug")({
   head: ({ params, loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Categoría no encontrada — NORVENXA" }, { name: "robots", content: "noindex" }] };
     const { category, articles } = loaderData;
-    const SITE_URL = "https://norvenxa-norvenxa.norvenxa.workers.dev";
     const url = `${SITE_URL}/categoria/${params.slug}`;
     return {
       meta: [

@@ -3,6 +3,7 @@ import { ARTICLES, CATEGORIES } from "@/data/articles";
 import { ArticleCard } from "@/components/article-card";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SITE_URL } from "../lib/site-url";
 
 export const Route = createFileRoute("/articulos/")({
   head: () => ({
@@ -11,11 +12,12 @@ export const Route = createFileRoute("/articulos/")({
       { name: "description", content: `Explora ${ARTICLES.length} artículos de tecnología: IA, ciberseguridad, cloud, hardware y desarrollo. Análisis, guías y noticias con criterio.` },
       { property: "og:title", content: "Todos los artículos — NORVENXA" },
       { property: "og:description", content: `Explora ${ARTICLES.length} artículos de tecnología con criterio.` },
-      { property: "og:url", content: "https://norvenxa-norvenxa.norvenxa.workers.dev/articulos" },
+      { property: "og:url", content: `${SITE_URL}/articulos` },
       { property: "og:type", content: "website" },
     ],
     links: [
-      { rel: "canonical", href: "https://norvenxa-norvenxa.norvenxa.workers.dev/articulos"}],
+      { rel: "canonical", href: `${SITE_URL}/articulos` }
+    ]
   }),
   component: ArticlesIndex,
 });
