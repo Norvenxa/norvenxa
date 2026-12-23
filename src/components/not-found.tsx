@@ -51,6 +51,7 @@ export function NotFoundPage() {
 
             <Link
               to="/buscar"
+              search={{ q: "", tag: "", page: 1 }}
               className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-background px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted sm:w-auto"
             >
               <Search className="h-4 w-4" aria-hidden="true" />

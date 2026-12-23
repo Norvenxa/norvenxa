@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useMemo } from "react";
 import { Search } from "lucide-react";
@@ -12,13 +11,13 @@ import { pageUrl } from "../lib/site-url";
 const PAGE_SIZE = 9;
 
 const searchSchema = z.object({
-  q: fallback(z.string().max(100), "").default(""),
-  tag: fallback(z.string().max(60), "").default(""),
-  page: fallback(z.number().int().min(1), 1).default(1),
+  q: z.string().max(100).default(""),
+  tag: z.string().max(60).default(""),
+  page: z.number().int().min(1).default(1),
 });
 
 export const Route = createFileRoute("/buscar")({
-  validateSearch: zodValidator(searchSchema),
+  validateSearch: (search) => searchSchema.parse(search),
   head: () => ({
     meta: [
       { title: "Buscar artículos — NORVENXA" },
