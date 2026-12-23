@@ -1,6 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageUrl } from "../lib/site-url";
 
 export const Route = createFileRoute("/politica-privacidad")({
+  head: () => ({
+    meta: [
+      { title: "Política de Privacidad — NORVENXA" },
+      { name: "description", content: "Cómo NORVENXA trata la privacidad de quienes visitan la web: qué datos le pedimos, qué cookies usamos y cómo se protegen." },
+      { property: "og:title", content: "Política de Privacidad — NORVENXA" },
+      { property: "og:url", content: pageUrl("/politica-privacidad") },
+      { property: "og:type", content: "website" },
+    ],
+    links: [{ rel: "canonical", href: pageUrl("/politica-privacidad") }],
+  }),
   component: PoliticaPrivacidad,
 });
 

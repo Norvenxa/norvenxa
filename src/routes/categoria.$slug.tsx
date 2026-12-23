@@ -1,9 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { CATEGORIES, byCategory } from "@/data/articles";
+import type { Article } from "@/data/articles";
 import { ArticleCard } from "@/components/article-card";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { SITE_URL } from "../lib/site-url";
+import { pageUrl } from "../lib/site-url";
 
 export const Route = createFileRoute("/categoria/$slug")({
   loader: ({ params }) => {
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/categoria/$slug")({
   head: ({ params, loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Categoría no encontrada — NORVENXA" }, { name: "robots", content: "noindex" }] };
     const { category, articles } = loaderData;
-    const url = `${SITE_URL}/categoria/${params.slug}`;
+    const url = pageUrl(`/categoria/${params.slug}`);
     return {
       meta: [
         { title: `${category.name} — ${articles.length} artículos — NORVENXA` },
@@ -25,6 +26,29 @@ export const Route = createFileRoute("/categoria/$slug")({
         { property: "og:type", content: "website" },
       ],
       links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Inicio",
+                item: pageUrl("/"),
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: category.name,
+                item: url,
+              },
+            ],
+          }),
+        },
+      ],
     };
   },
   notFoundComponent: () => (
@@ -61,7 +85,7 @@ function CategoryPage() {
           <div className="mt-1 text-sm text-muted-foreground">{articles.length} artículos</div>
         </header>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {articles.map((a: import("@/data/articles").Article) => (
+          {articles.map((a: Article) => (
             <ArticleCard key={a.slug} article={a} />
           ))}
         </div>

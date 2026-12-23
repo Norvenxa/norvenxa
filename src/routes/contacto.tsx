@@ -2,18 +2,32 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Mail, Github, Twitter } from "lucide-react";
+import { pageUrl } from "../lib/site-url";
 
+/**
+ * CONTACTO_OCULTO (2026-12-19).
+ *
+ * Página retirada provisionalmente de la navegación porque todavía no hay un
+ * correo propio con el dominio de NORVENXA. La ruta, el componente y los
+ * estilos se conservan intactos: para restaurarla basta con descomentar los
+ * enlaces marcados con `CONTACTO_OCULTO` en `site-header.tsx`,
+ * `site-footer.tsx` y `sitemap[.]xml.ts`, y quitar el meta `noindex` de aquí.
+ *
+ * No se ha inventado ningún dato de contacto nuevo ni se ha eliminado nada.
+ */
 export const Route = createFileRoute("/contacto")({
   head: () => ({
     meta: [
       { title: "Contacto — NORVENXA" },
+      // Retirada provisional: la página existe, pero no debe indexarse.
+      { name: "robots", content: "noindex, follow" },
       { name: "description", content: "Contacta con NORVENXA: sugerencias, correcciones, colaboraciones y prensa. Respondemos a todos los mensajes serios." },
       { property: "og:title", content: "Contacto — NORVENXA" },
       { property: "og:description", content: "Escríbenos: sugerencias, correcciones, colaboraciones y prensa." },
-      { property: "og:url", content: "/contacto" },
+      { property: "og:url", content: pageUrl("/contacto") },
       { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: "/contacto" }],
+    links: [{ rel: "canonical", href: pageUrl("/contacto") }],
   }),
   component: Contact,
 });

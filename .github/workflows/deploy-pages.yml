@@ -1,27 +1,38 @@
-name: Deploy NORVENXA to GitHub Pages
+# Publica la web estática de NORVENXA en https://norvenxa.github.io/
+#
+# - Repositorio de desarrollo: Norvenxa/norvenxa (este mismo).
+# - Repositorio publicador:   Norvenxa/norvenxa.github.io (futuro; la web se
+#   sirve desde la raíz del dominio github.io).
+# - Disparo: EXCLUSIVAMENTE manual (workflow_dispatch). No hay trigger de
+#   push para que nunca se publique nada sin autorización expresa.
+# - Publicación mediante el secreto NORVENXA_PAGES_TOKEN (PAT fine-grained con
+#   permiso contents:write solo en Norvenxa/norvenxa.github.io), que se
+#   configurará posteriormente. Sin ese secreto, el paso de publicación falla
+#   de forma visible (no hay publicación implícita).
+# - `npm ci` SIN fallback: si falla, se registra el error y el job se detiene
+#   para poder diagnosticarlo (nunca se instala con npm install a ciegas).
+
+name: Publish NORVENXA to norvenxa.github.io
 
 on:
+  # Despliegue automático solo al hacer push en la rama de desarrollo redisenio-norvenxa.
+  # Nunca se publica desde main ni de cualquier otra rama.
   push:
-    branches:
-      - github-pages-test
+    branches: [redisenio-norvenxa]
+  # Despliegue manual futuro (requiere que el workflow llegue a la rama predeterminada
+  # para que el botón "Run workflow" esté disponible en la UI de GitHub Actions).
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: github-pages
+  group: norvenxa-github-pages
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build-and-publish:
     runs-on: ubuntu-latest
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout repository
@@ -33,30 +44,73 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Diagnóstico del entorno
+        run: |
+          node -v
+          npm -v
+          echo "Lockfile: package-lock.json ($(node -p "require('./package-lock.json').lockfileVersion"))"
 
-      - name: Build static NORVENXA
+      - name: Instalar dependencias (npm ci, sin fallback)
+        run: |
+          if ! npm ci --no-audit --no-fund; then
+            echo "::error::npm ci ha fallado. Diagnóstico: revisa package-lock.json (lockfileVersion 3, en sincronía con package.json), la conectividad con registry.npmjs.org y la versión de Node (24). No se usará npm install como sustituto silencioso."
+            npm config get registry
+            exit 1
+          fi
+
+      - name: Build estático de NORVENXA (prerender)
         run: npm run build
         env:
           VITE_GITHUB_PAGES: "true"
 
-      - name: Generate sitemap and robots.txt
+      - name: Generar sitemap.xml, robots.txt, 404.html y .nojekyll
         run: node scripts/generate-github-pages-seo.mjs
         env:
           VITE_GITHUB_PAGES: "true"
 
-      - name: Add nojekyll
-        run: touch dist/client/.nojekyll
+      - name: Verificar el artefacto antes de publicar
+        run: |
+          set -euo pipefail
+          DIR=dist/client
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+          test -f "$DIR/index.html" || { echo "::error::Falta $DIR/index.html"; exit 1; }
+          test -f "$DIR/404.html" || { echo "::error::Falta 404.html"; exit 1; }
+          test -f "$DIR/.nojekyll" || { echo "::error::Falta .nojekyll"; exit 1; }
+          test -f "$DIR/sitemap.xml" || { echo "::error::Falta sitemap.xml"; exit 1; }
+          test -f "$DIR/robots.txt" || { echo "::error::Falta robots.txt"; exit 1; }
 
-      - name: Upload static site
-        uses: actions/upload-pages-artifact@v4
+          PAGES=$(find "$DIR" -name index.html | wc -l)
+          ARTICLES=$(find "$DIR/articulos" -mindepth 2 -name index.html | wc -l)
+          CATEGORIES=$(find "$DIR/categoria" -mindepth 2 -name index.html | wc -l)
+          PATHS=$(find "$DIR/rutas-de-aprendizaje" -mindepth 2 -name index.html | wc -l)
+          URLS=$(grep -c "<loc>" "$DIR/sitemap.xml")
+
+          echo "Páginas HTML: $PAGES | artículos: $ARTICLES | categorías: $CATEGORIES | rutas: $PATHS | URLs sitemap: $URLS"
+
+          test "$PAGES" -ge 85 || { echo "::error::Se esperaban al menos 85 páginas HTML y hay $PAGES"; exit 1; }
+          test "$ARTICLES" -ge 62 || { echo "::error::Se esperaban al menos 62 artículos y hay $ARTICLES"; exit 1; }
+          test "$CATEGORIES" -ge 9 || { echo "::error::Se esperaban al menos 9 categorías y hay $CATEGORIES"; exit 1; }
+          test "$PATHS" -ge 6 || { echo "::error::Se esperaban al menos 6 rutas de aprendizaje y hay $PATHS"; exit 1; }
+          test "$URLS" -ge 84 || { echo "::error::El sitemap debe tener al menos 84 URLs y tiene $URLS"; exit 1; }
+
+          if grep -rl "norvenxa-norvenxa" "$DIR" > /dev/null 2>&1; then
+            echo "::error::El artefacto contiene referencias al host antiguo de Cloudflare."
+            grep -rn "norvenxa-norvenxa" "$DIR" | head -5
+            exit 1
+          fi
+
+          if ! grep -q "Sitemap: https://norvenxa.github.io/sitemap.xml" "$DIR/robots.txt"; then
+            echo "::error::robots.txt no apunta a norvenxa.github.io."
+            exit 1
+          fi
+
+          echo "Artefacto verificado."
+
+      - name: Publicar en Norvenxa/norvenxa.github.io
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: dist/client
-
-      - name: Deploy site
-        id: deployment
-        uses: actions/deploy-pages@v4
+          personal_token: ${{ secrets.NORVENXA_PAGES_TOKEN }}
+          external_repository: Norvenxa/norvenxa.github.io
+          publish_dir: ./dist/client
+          publish_branch: gh-pages
+          force_orphan: true

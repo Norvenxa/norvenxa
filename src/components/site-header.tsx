@@ -15,9 +15,12 @@ export function SiteHeader() {
         </Link>
         <nav className="hidden items-center gap-7 md:flex">
           <Link to="/" className="text-sm font-medium text-muted-foreground hover:text-foreground">Inicio</Link>
+          <Link to="/rutas-de-aprendizaje" className="text-sm font-medium text-foreground">Rutas</Link>
           <Link to="/articulos" className="text-sm font-medium text-muted-foreground hover:text-foreground">Artículos</Link>
           <Link to="/sobre" className="text-sm font-medium text-muted-foreground hover:text-foreground">Sobre</Link>
-          <Link to="/contacto" className="text-sm font-medium text-muted-foreground hover:text-foreground">Contacto</Link>
+          {/* CONTACTO_OCULTO (2026-12-19): retirado provisionalmente hasta
+              disponer de un correo propio. Descomentar para restaurar. */}
+          {/* <Link to="/contacto" className="text-sm font-medium text-muted-foreground hover:text-foreground">Contacto</Link> */}
         </nav>
         <button
           className="md:hidden"
@@ -32,9 +35,11 @@ export function SiteHeader() {
           <div className="mx-auto max-w-6xl px-4 py-3">
             <nav className="flex flex-col gap-3">
               <Link to="/" onClick={() => setOpen(false)}>Inicio</Link>
+              <Link to="/rutas-de-aprendizaje" onClick={() => setOpen(false)}>Rutas de aprendizaje</Link>
               <Link to="/articulos" onClick={() => setOpen(false)}>Artículos</Link>
               <Link to="/sobre" onClick={() => setOpen(false)}>Sobre</Link>
-              <Link to="/contacto" onClick={() => setOpen(false)}>Contacto</Link>
+              {/* CONTACTO_OCULTO (2026-12-19): retirado provisionalmente. */}
+              {/* <Link to="/contacto" onClick={() => setOpen(false)}>Contacto</Link> */}
               <div className="mt-2 border-t border-border pt-3 text-xs uppercase tracking-wider text-muted-foreground">
                 Categorías
               </div>

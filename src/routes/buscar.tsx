@@ -7,6 +7,7 @@ import { ARTICLES, type Article } from "@/data/articles";
 import { ArticleCard } from "@/components/article-card";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { pageUrl } from "../lib/site-url";
 
 const PAGE_SIZE = 9;
 
@@ -21,13 +22,11 @@ export const Route = createFileRoute("/buscar")({
   head: () => ({
     meta: [
       { title: "Buscar artículos — NORVENXA" },
-      { name: "description", content: "Busca entre más de 50 artículos de tecnología por título o etiquetas: IA, ciberseguridad, cloud, hardware y desarrollo." },
-      { property: "og:title", content: "Buscar artículos — NORVENXA" },
-      { property: "og:description", content: "Busca artículos por título o etiquetas." },
-      { property: "og:url", content: "/buscar" },
-      { property: "og:type", content: "website" },
+      { name: "description", content: "Busca entre los artículos de la biblioteca NORVENXA por título o etiquetas: IA, ciberseguridad, redes, hardware y desarrollo." },
+      // Los resultados de búsqueda no son páginas de contenido: nunca se indexan.
+      { name: "robots", content: "noindex, follow" },
     ],
-    links: [{ rel: "canonical", href: "/buscar" }],
+    links: [{ rel: "canonical", href: pageUrl("/buscar") }],
   }),
   component: SearchPage,
 });

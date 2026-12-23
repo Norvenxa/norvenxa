@@ -146,3 +146,280 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
+
+/* ==========================================================================
+   Banner tecnológico 3D de la portada (src/components/hero-tech-banner.tsx)
+   --------------------------------------------------------------------------
+   --py  : progreso del parallax 0 → 1 (lo escribe el JS con requestAnimationFrame)
+   --amp : amplitud del efecto; se reduce en móvil para ganar rendimiento
+   Cada capa interpreta --py con un desplazamiento, escala o giro distinto,
+   de modo que al bajar por la página se ven planos separados y al subir el
+   movimiento se invierte de forma natural.
+   ========================================================================== */
+
+.banner-scene {
+  --py: 0;
+  --amp: 1;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 13 / 11;
+  /* Recorta cualquier translateZ fuera del lienzo: evita scroll horizontal. */
+  overflow: hidden;
+}
+
+.banner-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+/* --- Luz ambiental ------------------------------------------------------ */
+.banner-glow {
+  position: absolute;
+  inset: 0;
+  /* Los gradientes se dimensionan para desvanecerse antes del borde del
+     lienzo: así el recorte por `overflow: hidden` no deja una arista visible. */
+  background:
+    radial-gradient(40% 36% at 70% 28%, rgba(37, 99, 235, 0.2), transparent 70%),
+    radial-gradient(38% 34% at 30% 76%, rgba(124, 58, 237, 0.18), transparent 70%);
+  transform: translateZ(-160px) translateY(calc(var(--py) * -8px * var(--amp)));
+}
+
+/* --- Rejilla de circuitos (plano de suelo) ------------------------------ */
+.banner-floor {
+  position: absolute;
+  left: -25%;
+  top: 40%;
+  width: 150%;
+  height: 130%;
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 58, 237, 0.14) 1px, transparent 1px);
+  background-size: 34px 34px;
+  transform: rotateX(74deg) translateZ(-70px)
+    translateY(calc(var(--py) * -14px * var(--amp)));
+  transform-origin: top center;
+  opacity: 0.9;
+  -webkit-mask-image: radial-gradient(115% 85% at 50% 15%, #000 30%, transparent 78%);
+  mask-image: radial-gradient(115% 85% at 50% 15%, #000 30%, transparent 78%);
+}
+
+/* --- Trazas de circuito ------------------------------------------------- */
+.banner-traces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateZ(-45px) translateY(calc(var(--py) * -24px * var(--amp)));
+}
+
+/* --- Paneles flotantes -------------------------------------------------- */
+.banner-panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.86));
+  box-shadow:
+    0 20px 40px -24px rgba(15, 23, 42, 0.5),
+    0 2px 6px rgba(15, 23, 42, 0.05);
+  will-change: transform;
+}
+
+.banner-panel--a {
+  left: 2%;
+  top: 6%;
+  width: 31%;
+  transform: translateZ(-15px) rotateY(7deg)
+    translateY(calc(var(--py) * -32px * var(--amp)));
+}
+
+.banner-panel--b {
+  right: 3%;
+  top: 30%;
+  width: 27%;
+  transform: translateZ(45px) rotateY(-9deg)
+    translateY(calc(var(--py) * -54px * var(--amp)));
+}
+
+.banner-panel--c {
+  left: 8%;
+  bottom: 5%;
+  width: 35%;
+  transform: translateZ(15px) rotateY(5deg)
+    translateY(calc(var(--py) * -42px * var(--amp)));
+}
+
+.banner-panel__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.banner-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 999px;
+  background: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.banner-dot--violet {
+  background: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+
+.banner-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.banner-panel .banner-bar:nth-child(2) { width: 86%; }
+.banner-panel .banner-bar:nth-child(3) { width: 66%; }
+.banner-panel .banner-bar:nth-child(4) { width: 48%; }
+
+.banner-bar--head { width: 62%; background: #cbd5e1; }
+.banner-bar--accent { background: linear-gradient(90deg, #2563eb, #7c3aed); }
+.banner-bar--wide { width: 92%; }
+.banner-bar--mid { width: 74%; }
+.banner-bar--short { width: 55%; }
+
+.banner-panel--c .banner-bar--mid { background: rgba(124, 58, 237, 0.45); }
+.banner-panel--c .banner-bar--short { background: rgba(37, 99, 235, 0.4); }
+
+.banner-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 44px;
+}
+
+.banner-chart i {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, #60a5fa, #2563eb);
+}
+
+.banner-chart i:nth-child(1) { height: 40%; }
+.banner-chart i:nth-child(2) { height: 66%; }
+.banner-chart i:nth-child(3) { height: 52%; background: linear-gradient(180deg, #a78bfa, #7c3aed); }
+.banner-chart i:nth-child(4) { height: 88%; }
+.banner-chart i:nth-child(5) { height: 70%; background: linear-gradient(180deg, #a78bfa, #7c3aed); }
+
+/* --- Chip central ------------------------------------------------------- */
+.banner-chip {
+  position: absolute;
+  left: 40%;
+  top: 26%;
+  width: 34%;
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  transform: translateZ(60px)
+    translateY(calc(var(--py) * -46px * var(--amp)))
+    rotateX(calc(12deg - var(--py) * 9deg * var(--amp)))
+    rotateY(calc(-16deg + var(--py) * 12deg * var(--amp)));
+  will-change: transform;
+}
+
+.banner-chip__body {
+  position: absolute;
+  inset: 0;
+  border-radius: 22%;
+  background:
+    radial-gradient(120% 120% at 20% 15%, rgba(255, 255, 255, 0.38), transparent 46%),
+    linear-gradient(145deg, #3b82f6 0%, #2563eb 46%, #6d28d9 100%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 34px 60px -28px rgba(37, 99, 235, 0.7),
+    0 14px 34px -20px rgba(109, 40, 217, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.banner-chip__die {
+  position: absolute;
+  inset: 21%;
+  border-radius: 16%;
+  background-color: rgba(15, 23, 42, 0.3);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.3) 1px, transparent 1px);
+  background-size: 25% 25%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 0 18px rgba(15, 23, 42, 0.45);
+}
+
+.banner-chip__core {
+  position: absolute;
+  inset: 32%;
+  border-radius: 22%;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.95), rgba(226, 232, 240, 0.75));
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.75);
+}
+
+.banner-pin {
+  position: absolute;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    #94a3b8 0 6px,
+    transparent 6px 14px
+  );
+  opacity: 0.9;
+}
+
+.banner-pin--t { left: 14%; right: 14%; top: -9%; height: 7%; }
+.banner-pin--b { left: 14%; right: 14%; bottom: -9%; height: 7%; }
+.banner-pin--l {
+  top: 14%; bottom: 14%; left: -9%; width: 7%;
+  background: repeating-linear-gradient(to bottom, #94a3b8 0 6px, transparent 6px 14px);
+}
+.banner-pin--r {
+  top: 14%; bottom: 14%; right: -9%; width: 7%;
+  background: repeating-linear-gradient(to bottom, #94a3b8 0 6px, transparent 6px 14px);
+}
+
+/* --- Red de nodos (primer plano) ---------------------------------------- */
+.banner-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateZ(85px) translateY(calc(var(--py) * -62px * var(--amp)));
+}
+
+/* --- Móvil: versión ligera --------------------------------------------- */
+@media (max-width: 640px) {
+  .banner-scene {
+    --amp: 0.5;
+  }
+
+  .banner-floor {
+    background-size: 26px 26px;
+  }
+
+  .banner-panel {
+    gap: 5px;
+    padding: 8px;
+  }
+
+  .banner-chart {
+    height: 30px;
+  }
+}
+
+/* --- Accesibilidad: composición estática -------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .banner-scene {
+    --py: 0 !important;
+    --amp: 0 !important;
+  }
+}

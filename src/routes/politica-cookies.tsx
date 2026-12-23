@@ -1,6 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageUrl } from "../lib/site-url";
 
 export const Route = createFileRoute("/politica-cookies")({
+  head: () => ({
+    meta: [
+      { title: "Política de Cookies — NORVENXA" },
+      { name: "description", content: "Qué cookies utiliza NORVENXA, para qué sirven y cómo puedes gestionarlas o bloquearlas desde tu navegador." },
+      { property: "og:title", content: "Política de Cookies — NORVENXA" },
+      { property: "og:url", content: pageUrl("/politica-cookies") },
+      { property: "og:type", content: "website" },
+    ],
+    links: [{ rel: "canonical", href: pageUrl("/politica-cookies") }],
+  }),
   component: PoliticaCookies,
 });
 

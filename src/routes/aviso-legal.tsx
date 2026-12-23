@@ -1,6 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageUrl } from "../lib/site-url";
 
 export const Route = createFileRoute("/aviso-legal")({
+  head: () => ({
+    meta: [
+      { title: "Aviso Legal — NORVENXA" },
+      { name: "description", content: "Aviso legal de NORVENXA: titularidad de los contenidos, derechos de propiedad intelectual y limitación de responsabilidad." },
+      { property: "og:title", content: "Aviso Legal — NORVENXA" },
+      { property: "og:url", content: pageUrl("/aviso-legal") },
+      { property: "og:type", content: "website" },
+    ],
+    links: [{ rel: "canonical", href: pageUrl("/aviso-legal") }],
+  }),
   component: AvisoLegal,
 });
 

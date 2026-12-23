@@ -17,7 +17,9 @@ import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as AvisoLegalRouteImport } from './routes/aviso-legal'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RutasDeAprendizajeIndexRouteImport } from './routes/rutas-de-aprendizaje.index'
 import { Route as ArticulosIndexRouteImport } from './routes/articulos.index'
+import { Route as RutasDeAprendizajeSlugRouteImport } from './routes/rutas-de-aprendizaje.$slug'
 import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
 import { Route as ArticulosSlugRouteImport } from './routes/articulos.$slug'
 
@@ -61,9 +63,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RutasDeAprendizajeIndexRoute = RutasDeAprendizajeIndexRouteImport.update({
+  id: '/rutas-de-aprendizaje/',
+  path: '/rutas-de-aprendizaje/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArticulosIndexRoute = ArticulosIndexRouteImport.update({
   id: '/articulos/',
   path: '/articulos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RutasDeAprendizajeSlugRoute = RutasDeAprendizajeSlugRouteImport.update({
+  id: '/rutas-de-aprendizaje/$slug',
+  path: '/rutas-de-aprendizaje/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriaSlugRoute = CategoriaSlugRouteImport.update({
@@ -88,7 +100,9 @@ export interface FileRoutesByFullPath {
   '/sobre': typeof SobreRoute
   '/articulos/$slug': typeof ArticulosSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
+  '/rutas-de-aprendizaje/$slug': typeof RutasDeAprendizajeSlugRoute
   '/articulos/': typeof ArticulosIndexRoute
+  '/rutas-de-aprendizaje/': typeof RutasDeAprendizajeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -101,7 +115,9 @@ export interface FileRoutesByTo {
   '/sobre': typeof SobreRoute
   '/articulos/$slug': typeof ArticulosSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
+  '/rutas-de-aprendizaje/$slug': typeof RutasDeAprendizajeSlugRoute
   '/articulos': typeof ArticulosIndexRoute
+  '/rutas-de-aprendizaje': typeof RutasDeAprendizajeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -115,7 +131,9 @@ export interface FileRoutesById {
   '/sobre': typeof SobreRoute
   '/articulos/$slug': typeof ArticulosSlugRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
+  '/rutas-de-aprendizaje/$slug': typeof RutasDeAprendizajeSlugRoute
   '/articulos/': typeof ArticulosIndexRoute
+  '/rutas-de-aprendizaje/': typeof RutasDeAprendizajeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -130,7 +148,9 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/articulos/$slug'
     | '/categoria/$slug'
+    | '/rutas-de-aprendizaje/$slug'
     | '/articulos/'
+    | '/rutas-de-aprendizaje/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -143,7 +163,9 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/articulos/$slug'
     | '/categoria/$slug'
+    | '/rutas-de-aprendizaje/$slug'
     | '/articulos'
+    | '/rutas-de-aprendizaje'
   id:
     | '__root__'
     | '/'
@@ -156,7 +178,9 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/articulos/$slug'
     | '/categoria/$slug'
+    | '/rutas-de-aprendizaje/$slug'
     | '/articulos/'
+    | '/rutas-de-aprendizaje/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -170,7 +194,9 @@ export interface RootRouteChildren {
   SobreRoute: typeof SobreRoute
   ArticulosSlugRoute: typeof ArticulosSlugRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
+  RutasDeAprendizajeSlugRoute: typeof RutasDeAprendizajeSlugRoute
   ArticulosIndexRoute: typeof ArticulosIndexRoute
+  RutasDeAprendizajeIndexRoute: typeof RutasDeAprendizajeIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -231,11 +257,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rutas-de-aprendizaje/': {
+      id: '/rutas-de-aprendizaje/'
+      path: '/rutas-de-aprendizaje'
+      fullPath: '/rutas-de-aprendizaje/'
+      preLoaderRoute: typeof RutasDeAprendizajeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/articulos/': {
       id: '/articulos/'
       path: '/articulos'
       fullPath: '/articulos/'
       preLoaderRoute: typeof ArticulosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rutas-de-aprendizaje/$slug': {
+      id: '/rutas-de-aprendizaje/$slug'
+      path: '/rutas-de-aprendizaje/$slug'
+      fullPath: '/rutas-de-aprendizaje/$slug'
+      preLoaderRoute: typeof RutasDeAprendizajeSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categoria/$slug': {
@@ -266,7 +306,9 @@ const rootRouteChildren: RootRouteChildren = {
   SobreRoute: SobreRoute,
   ArticulosSlugRoute: ArticulosSlugRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
+  RutasDeAprendizajeSlugRoute: RutasDeAprendizajeSlugRoute,
   ArticulosIndexRoute: ArticulosIndexRoute,
+  RutasDeAprendizajeIndexRoute: RutasDeAprendizajeIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

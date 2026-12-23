@@ -1,18 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { pageUrl } from "../lib/site-url";
 
 export const Route = createFileRoute("/sobre")({
   head: () => ({
     meta: [
       { title: "Sobre NORVENXA — Tecnología con criterio" },
-      { name: "description", content: "NORVENXA es un medio independiente de tecnología. Escribimos análisis, guías y noticias sin humo ni marketing disfrazado." },
+      { name: "description", content: "NORVENXA es una biblioteca educativa para entender la tecnología desde cero: informática, IA, programación y profesiones digitales." },
       { property: "og:title", content: "Sobre NORVENXA" },
-      { property: "og:description", content: "Contenido independiente para entender la tecnología que realmente importa." },
-      { property: "og:url", content: "/sobre" },
+      { property: "og:description", content: "Aprende informática y tecnología desde cero: explicaciones claras, rigor y cero humo." },
+      { property: "og:url", content: pageUrl("/sobre") },
       { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: "/sobre" }],
+    links: [{ rel: "canonical", href: pageUrl("/sobre") }],
   }),
   component: About,
 });
