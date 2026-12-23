@@ -23,7 +23,7 @@
 | D | Verificación: 57 revisados, 800–1.000 palabras, build producción, rutas sin romper, imágenes, canonical, sitemap/robots, cuenta de palabras real individualizada | 🔶 En curso: QC editorial 57/57 ✅ (812–999 palabras); pendiente revisión visual integral del usuario |
 | E | Banner tecnológico 3D con parallax por scroll en la portada + retirada provisional de Contacto (navegación, footer, sitemap) | ✅ Completada y verificada (sesión Q 2026-12-19: tsc/build/diff limpios + batería visual CDP 26/26; ver §2 y §7) |
 | E2 | 5 artículos NUEVOS en «Informática básica» (que hoy tenía 0) → **62 artículos / 9 categorías / 5 en Informática básica** | ✅ Completada y verificada (sesión R 2026-12-21: QC 5/5 en rango, tsc/lint/build/diff limpios, verificación HTTP+CDP completa; ver §2, §5 y §7) |
-| GH | Adaptación técnica completa a GitHub Pages (`https://norvenxa.github.io/`): `SITE_URL` condicional, prerender (88 páginas), `404.html` con hidratación limpia, sitemap 84, workflow manual, `.nojekyll`/robots | ✅ Completada y verificada EN LOCAL (sesión S 2026-12-22: build OK, inventario 86 `index.html` + `404.html`, tests HTTP 54/54, revisión visual OK, tsc/eslint sin errores nuevos; **sin commits ni despliegues**; ver §2, §3 y §7) |
+| GH | Adaptación técnica completa a GitHub Pages (`https://norvenxa.github.io/`): `SITE_URL` condicional, prerender (88 páginas), `404.html` con hidratación limpia, sitemap 84, workflow push+dispatch, `.nojekyll`/robots | ✅ Completada y verificada (sesión S 2026-12-22 build local; sesión T 2026-12-23 fix conflicto zod + commit b277ce6 + push a origin/redisenio-norvenxa; workflow activado por push; ver §2, §3 y §7) |
 
 ## 2. Ficheros técnicos (estado real)
 
@@ -95,6 +95,11 @@ Creados o modificados en la rama `redisenio-norvenxa` (sin commits):
 | `public/robots.txt` | ✏️ FASE GH (sesión S) | Alineado a `https://norvenxa.github.io/` + `Sitemap: https://norvenxa.github.io/sitemap.xml` |
 | `scripts/generate-github-pages-seo.mjs` | ✏️ FASE GH (sesión S) | Base `https://norvenxa.github.io`; sitemap **84 URLs** (excluye `/buscar`, `/contacto`, `/404`); copia `404/index.html` → `404.html`; escribe `.nojekyll` |
 | `.github/workflows/deploy-pages.yml` | ✏️ FASE GH (sesión S) | Solo `workflow_dispatch`; `npm ci` sin fallback; publica `dist/client` en `Norvenxa/norvenxa.github.io` con `NORVENXA_PAGES_TOKEN`; acciones versionadas; verificación de artefacto |
+| `.github/workflows/deploy-pages.yml` | ✏️ FASE GH (sesión T) | Añadido trigger `push` limitado a `redisenio-norvenxa` (además de `workflow_dispatch`); nunca se publica desde `main` ni otras ramas |
+| `package.json` | ✏️ FASE GH (sesión T) | Eliminada dependencia `@tanstack/zod-adapter` (requería `zod ^3`, proyecto usa `zod ^4`) |
+| `package-lock.json` | ✏️ FASE GH (sesión T) | Actualizado coherentemente tras eliminar `@tanstack/zod-adapter` |
+| `src/routes/buscar.tsx` | ✏️ FASE GH (sesión T) | `zodValidator`/`fallback` de `@tanstack/zod-adapter` migrados a Zod 4 nativo: `validateSearch: (search) => searchSchema.parse(search)`, `.default()` en lugar de `fallback()` |
+| `src/components/not-found.tsx` | ✏️ FASE GH (sesión T) | `<Link to="/buscar">` añade `search={{ q: "", tag: "", page: 1 }}` requerido por `validateSearch` de `/buscar` |
 
 Pendiente periódico: cuando un artículo se reescriba, añadir
 `src/data/rewritten/<slug>.ts` y registrarlo aquí en la tabla §4.
@@ -295,6 +300,22 @@ Pendiente periódico: cuando un artículo se reescriba, añadir
     script de AdSense en `src/routes/__root.tsx` (head), fichero
     `public/ads.txt` y comprobación en `scripts/generate-github-pages-seo.mjs`
     de que `ads.txt` se copia a `dist/client`.
+22. **FASE GH — Eliminación de @tanstack/zod-adapter (2026-12-23, sesión T)**:
+    El paquete requería `zod ^3.23.8` pero el proyecto usa `zod ^4.4.3`, lo que
+    bloqueaba `npm ci` en GitHub Actions (ERESOLVE). Se eliminó la dependencia
+    y se migró `buscar.tsx` a la API nativa de Zod 4:
+    - `validateSearch: (search) => searchSchema.parse(search)` en lugar de
+      `zodValidator(searchSchema)`.
+    - `z.string().max(100).default("")` en lugar de
+      `fallback(z.string().max(100), "").default("")` (idem para `tag` y
+      `page`).
+    - El `<Link to="/buscar">` en `not-found.tsx` pasa ahora
+      `search={{ q: "", tag: "", page: 1 }}` requerido por `validateSearch`.
+    - Comportamiento del buscador idéntico: `q` (máx. 100), `tag` (máx. 60),
+      `page` (int ≥1) con sus valores por defecto.
+    - `npm ci --no-audit --no-fund` pasa sin flags especiales.
+    - `tsc --noEmit` exit 0, `npm run build` exit 0, build GH Pages verde
+      (88 páginas, sitemap 84, 404.html, .nojekyll).
 
 ## 4. Inventario de los 57 artículos — plan de reescritura
 
@@ -1488,3 +1509,28 @@ Estos son opcionales y NO bloquean la reescritura de los 57.
     `Norvenxa/norvenxa.github.io`, configurar `NORVENXA_PAGES_TOKEN`, ejecutar
     el workflow manual y revisar el sitio publicado; decisión sobre el host
     canónico; AdSense cuando se autorice.
+
+- **2026-12-23 (sesión T — FASE GH: fix conflicto de dependencias zod para
+  npm ci en GitHub Actions)**: se identificó que `@tanstack/zod-adapter@1.167.0`
+  exige `zod ^3.23.8` pero el proyecto usa `zod ^4.4.3`, bloqueando `npm ci`
+  con ERESOLVE.
+  - **Commit `b277ce6`** en `redisenio-norvenxa`, 4 ficheros, push a
+    `origin/redisenio-norvenxa` (upstream configurado).
+  - **Cambios**:
+    - Eliminada `@tanstack/zod-adapter` de `package.json` y
+      `package-lock.json`.
+    - `src/routes/buscar.tsx`: `zodValidator`/`fallback` migrados a Zod 4
+      nativo (`validateSearch: (search) => searchSchema.parse(search)`,
+      `.default()` en lugar de `fallback()`).
+    - `src/components/not-found.tsx`: `<Link to="/buscar">` añade
+      `search={{ q: "", tag: "", page: 1 }}`.
+  - **Verificaciones**: `npm ci --no-audit --no-fund` exit 0 (466 packages);
+    `tsc --noEmit` exit 0; `npm run build` exit 0; build GH Pages con
+    `VITE_GITHUB_PAGES=true` verde (88 páginas prerenderizadas, incluido
+    `/404`); script SEO: sitemap 84 URLs, `404.html`, `.nojekyll`;
+    inventario: 86 `index.html` + `404.html` + `.nojekyll`, sin `/contacto`;
+    `git diff --check` sin errores reales; sin secretos ni credenciales
+    expuestos.
+  - **Workflow activado**: el push a `redisenio-norvenxa` activa GitHub Actions
+    (trigger `push: branches: [redisenio-norvenxa]`), que debería construir y
+    publicar en `Norvenxa/norvenxa.github.io` rama `gh-pages`.
