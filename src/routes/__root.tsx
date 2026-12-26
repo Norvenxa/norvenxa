@@ -65,11 +65,11 @@ const NOT_FOUND_META = {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: ({ match }) => ({
-    meta: [{ name: "google-site-verification", content: "8WH6M6ezu-Dwyk1pNKzVrzspH8gVwAJYVRtKJq0_MnE" },
+    meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#2563EB" },
-      { name: "google-site-verification", content: "BP1uEkrgbhkvwOX_Ip2rEYp0EDmuAL7-JD9k8l9v16o" },
+      { name: "google-site-verification", content: "8WH6M6ezu-Dwyk1pNKzVrzspH8gVwAJYVRtKJq0_MnE" },
       ...(match.globalNotFound
         ? [
             { title: NOT_FOUND_META.title },
