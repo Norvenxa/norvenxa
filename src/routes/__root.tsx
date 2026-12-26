@@ -65,7 +65,7 @@ const NOT_FOUND_META = {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: ({ match }) => ({
-    meta: [
+    meta: [{ name: "google-site-verification", content: "8WH6M6ezu-Dwyk1pNKzVrzspH8gVwAJYVRtKJq0_MnE" },
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#2563EB" },
