@@ -99,6 +99,7 @@ const xml = [
 ].join("\n");
 
 await writeFile(path.join(outputDir, "sitemap.xml"), xml, "utf8");
+await writeFile(path.join(outputDir, "norvenxa-sitemap.xml"), xml, "utf8");
 
 const robots = [
   "User-agent: *",
